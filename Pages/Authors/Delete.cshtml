@@ -1,0 +1,32 @@
+@page "{id:int}"
+@model LibraryCatalog.Pages.Authors.DeleteModel
+@{
+    ViewData["Title"] = "Видалення автора";
+    var a = Model.Author;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="paper-card"><div class="card-body">
+            <h1 class="h3">Видалити автора «@a.Name»?</h1>
+            @if (a.Books.Count > 0)
+            {
+                <div class="note note-err">У каталозі є книги цього автора (@a.Books.Count). Видалення неможливе, доки їх не видалено.</div>
+                <ul>
+                    @foreach (var b in a.Books)
+                    {
+                        <li><a asp-page="/Books/Details" asp-route-id="@b.Id">@b.Title</a> (@b.Year)</li>
+                    }
+                </ul>
+                <a asp-page="Index" class="btn btn-ghost">До списку авторів</a>
+            }
+            else
+            {
+                <p>Книг цього автора в каталозі немає, тож його можна видалити.</p>
+                <form method="post">
+                    <button type="submit" class="btn btn-accent">Так, видалити</button>
+                    <a asp-page="Index" class="btn btn-ghost">Скасувати</a>
+                </form>
+            }
+        </div></div>
+    </div>
+</div>

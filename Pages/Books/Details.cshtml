@@ -1,0 +1,129 @@
+@page "{id:int}"
+@model LibraryCatalog.Pages.Books.DetailsModel
+@{
+    var b = Model.Book;
+    ViewData["Title"] = b.Title;
+    var spine = "spine-" + (Array.IndexOf(Book.Genres, b.Genre) is var i and >= 0 ? i : 0);
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="/Index">Головна</a></li>
+        <li class="breadcrumb-item"><a asp-page="Index">Книги</a></li>
+        <li class="breadcrumb-item active">@b.Title</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="paper-card"><div class="card-body">
+            <div class="detail-hero">
+                <div class="book-card @spine @(b.IsOutOfStock ? "is-out" : "") border-0">
+                    <div class="book-cover">
+                        <div class="cover-author">@b.Author?.LastName</div>
+                        <div class="cover-title">@b.Title</div>
+                        <div class="cover-year">@b.Year</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="book-genre">@b.Genre</div>
+                    <h1 class="h2 mb-1">@b.Title</h1>
+                    <div class="mb-2">
+                        <a asp-page="/Authors/Info" asp-route-name="@b.AuthorName" class="fw-semibold">@b.AuthorName</a>
+                        · <a asp-page="Year" asp-route-year="@b.Year">@b.Year</a>
+                    </div>
+                    <partial name="_Badges" model="b" />
+                    @if (Model.ReservedCount > 0)
+                    {
+                        <span class="tag tag-res ms-1">заброньовано: @Model.ReservedCount</span>
+                    }
+                    <div class="facts">
+                        <div class="fact wide"><div class="k">ISBN</div><div class="v isbn">@b.IsbnDisplay</div></div>
+                        <div class="fact"><div class="k">Рік видання</div><div class="v">@b.Year</div></div>
+                        <div class="fact"><div class="k">Примірників</div><div class="v" id="copies">@b.Copies</div></div>
+                        <div class="fact"><div class="k">Вільних</div><div class="v" id="free">@Model.FreeCopies</div></div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(b.Description))
+                    {
+                        <p class="mb-0">@b.Description</p>
+                    }
+                </div>
+            </div>
+        </div></div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="admin-box mt-3">
+                <div class="foot-title text-dark">Панель бібліотекаря</div>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <form method="post" asp-route-id="@b.Id" class="d-flex gap-2 align-items-start" novalidate>
+                            <div class="flex-grow-1">
+                                <label asp-for="NewCopies" class="form-label small mb-1"></label>
+                                <input asp-for="NewCopies" class="form-control" />
+                                <span asp-validation-for="NewCopies" class="text-danger small"></span>
+                            </div>
+                            <button type="submit" class="btn btn-ok" style="margin-top:1.6rem">Зберегти</button>
+                        </form>
+                    </div>
+                    <div class="col-md-7 d-flex gap-2 flex-wrap justify-content-md-end align-self-end pb-1">
+                        <form method="post" asp-page-handler="Take" asp-route-id="@b.Id">
+                            <button type="submit" class="btn btn-sm btn-accent" disabled="@b.IsOutOfStock"
+                                    title="Copies − 1">Видати примірник (−1)</button>
+                        </form>
+                        <a asp-page="Edit" asp-route-id="@b.Id" class="btn btn-sm btn-ghost">Редагувати</a>
+                        <a asp-page="Delete" asp-route-id="@b.Id" class="btn btn-sm btn-ghost text-danger">Видалити</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        @if (Model.MyReservation is { } r)
+        {
+            <div class="reserve-box has-res">
+                <h2 class="h5">Ваше бронювання</h2>
+                <p class="mb-1">Заброньовано @r.CreatedAt.UaTime()</p>
+                <p class="mb-2">Заберіть книгу до <strong>@r.HoldUntil.Ua()</strong></p>
+                <span class="tag @r.StatusCss mb-3">@r.StatusText</span>
+                <form method="post" asp-page-handler="Cancel" asp-route-id="@b.Id">
+                    <input type="hidden" name="reservationId" value="@r.Id" />
+                    <button type="submit" class="btn btn-outline-accent w-100" data-confirm="Скасувати бронювання книги «@b.Title»?">Скасувати бронювання</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="reserve-box">
+                <h2 class="h5">Бронювання</h2>
+                @if (Model.FreeCopies == 0)
+                {
+                    <p class="mb-0 text-muted">@(b.IsOutOfStock ? "Книги немає в наявності." : "Усі примірники вже заброньовані.")
+                        Забронювати її зараз неможливо.</p>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <p>Щоб забронювати книгу, увійдіть за читацьким квитком.</p>
+                    <a asp-page="/Account/Login" asp-route-returnUrl="@Url.Page("Details", new { id = b.Id })" class="btn btn-accent w-100">Увійти</a>
+                }
+                else
+                {
+                    <p class="small text-muted">Книга чекатиме на вас @Model.HoldDays дні. Максимум – @Model.MaxReservations активні бронювання.</p>
+                    <form method="post" asp-page-handler="Reserve" asp-route-id="@b.Id">
+                        <div class="mb-2">
+                            <label asp-for="Comment" class="form-label small"></label>
+                            <textarea asp-for="Comment" class="form-control" rows="2" placeholder="Необов'язково"></textarea>
+                            <span asp-validation-for="Comment" class="text-danger small"></span>
+                        </div>
+                        <button type="submit" class="btn btn-accent w-100">Забронювати</button>
+                    </form>
+                }
+            </div>
+        }
+        <a asp-page="Index" class="btn btn-link px-0 mt-2">← До каталогу</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

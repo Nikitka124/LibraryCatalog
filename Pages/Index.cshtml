@@ -1,0 +1,70 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Головна";
+    var shelf = new[] { ("#7b1e3a", 120), ("#c9a227", 150), ("#2f6b4f", 135), ("#3d5a80", 160), ("#8a5a1c", 110), ("#4a3b5c", 145), ("#e8e1d0", 125), ("#2a6f73", 155) };
+}
+@section Header {
+    <section class="hero">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <div class="hero-kicker mb-2">Електронний каталог бібліотеки</div>
+                    <h1>Знайдіть книгу і заберіть її без черги</h1>
+                    <p class="lead">Українська класика й сучасна література: перевірте, чи є примірник на полиці,
+                        і забронюйте його онлайн – книга чекатиме на вас кілька днів.</p>
+                    <form method="get" asp-page="/Books/Index" class="hero-search d-flex gap-2" role="search">
+                        <input name="search" class="form-control" placeholder="Назва, автор або ISBN…" aria-label="Пошук книг" />
+                        <button class="btn btn-accent" type="submit">Шукати</button>
+                    </form>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="shelf" aria-hidden="true">
+                        @foreach (var (color, h) in shelf)
+                        {
+                            <span style="background:@color;height:@(h)px"></span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="stat-row">
+    <div class="stat-box"><div class="num">@Model.Stats.Books</div><div class="lbl">книг у каталозі</div></div>
+    <div class="stat-box"><div class="num">@Model.Stats.Authors</div><div class="lbl">авторів</div></div>
+    <div class="stat-box"><div class="num">@Model.Stats.Copies</div><div class="lbl">примірників на полицях</div></div>
+    <div class="stat-box warn"><div class="num">@Model.Stats.OutOfStock</div><div class="lbl">немає в наявності</div></div>
+    <div class="stat-box"><div class="num">@Model.Stats.ActiveReservations</div><div class="lbl">активних бронювань</div></div>
+</div>
+
+<div class="section-title">
+    <h2>Автори</h2>
+    <a asp-page="/Authors/Index">Усі автори →</a>
+</div>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+    @foreach (var a in Model.Authors)
+    {
+        <div class="col">
+            <a class="author-tile" asp-page="/Authors/Info" asp-route-name="@a.Name">
+                <span class="monogram">@a.Name[0]</span>
+                <span>
+                    <span class="a-name d-block">@a.Name</span>
+                    <span class="a-sub">@a.BookCount.BooksWord() · @a.CopiesTotal.Copies()</span>
+                </span>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="section-title">
+    <h2>Нові видання</h2>
+    <a asp-page="/Books/Index" asp-route-sort="year_desc">Увесь каталог →</a>
+</div>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    @foreach (var b in Model.Newest)
+    {
+        <div class="col"><partial name="_BookCard" model="b" /></div>
+    }
+</div>

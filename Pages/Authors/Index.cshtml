@@ -1,0 +1,74 @@
+@page
+@model LibraryCatalog.Pages.Authors.IndexModel
+@{
+    ViewData["Title"] = "Автори";
+}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-page="/Index">Головна</a></li><li class="breadcrumb-item active">Автори</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-0">Автори</h1>
+        <div class="text-muted small">У довіднику: @Model.Authors.Count</div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <form method="get" class="d-flex gap-2">
+            <input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="ім'я або країна" aria-label="Пошук автора" />
+            <button class="btn btn-sm btn-ghost" type="submit">Знайти</button>
+        </form>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-page="Create" class="btn btn-sm btn-accent">+ Новий автор</a>
+        }
+    </div>
+</div>
+
+@if (Model.Authors.Count == 0)
+{
+    <div class="note note-info">Авторів не знайдено.</div>
+}
+else
+{
+    <div class="table-paper table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Автор</th>
+                    <th>Країна</th>
+                    <th class="text-end">Рік народження</th>
+                    <th class="text-end">Книг</th>
+                    <th class="text-end">Примірників</th>
+                    <th class="text-end">Немає в наявності</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Authors)
+                {
+                    <tr>
+                        <td><a asp-page="Info" asp-route-name="@a.Name" class="fw-semibold">@a.Name</a></td>
+                        <td>@a.Country</td>
+                        <td class="text-end">@a.BirthYear</td>
+                        <td class="text-end">@a.BookCount</td>
+                        <td class="text-end">@a.CopiesTotal</td>
+                        <td class="text-end">
+                            @if (a.OutOfStockCount > 0)
+                            {
+                                <span class="tag tag-out">@a.OutOfStockCount</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a asp-page="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-ghost">Змінити</a>
+                                <a asp-page="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-ghost text-danger">Видалити</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,21 @@
+@inject SignInManager<IdentityUser> SignInManager
+<div class="d-flex align-items-center gap-2">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <span class="user-chip" title="Ви увійшли як @User.Identity!.Name">
+            @User.Identity!.Name!.Split('@')[0]
+            @if (User.IsInRole("Admin"))
+            {
+                <span class="role-tag">бібліотекар</span>
+            }
+        </span>
+        <form method="post" asp-page="/Account/Logout" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-line-light">Вийти</button>
+        </form>
+    }
+    else
+    {
+        <a class="btn btn-sm btn-line-light" asp-page="/Account/Login">Увійти</a>
+        <a class="btn btn-sm btn-gold" asp-page="/Account/Register">Читацький квиток</a>
+    }
+</div>

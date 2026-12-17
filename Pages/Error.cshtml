@@ -1,0 +1,14 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Помилка";
+}
+<div class="text-center py-5">
+    <h1 class="display-6 text-danger">Сталася помилка</h1>
+    <p class="lead">Під час обробки запиту виникла непередбачена помилка. Спробуйте пізніше.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="text-muted small">Ідентифікатор запиту: <code>@Model.RequestId</code></p>
+    }
+    <a asp-page="/Index" class="btn btn-accent">На головну</a>
+</div>

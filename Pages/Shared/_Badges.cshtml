@@ -1,0 +1,10 @@
+@model Book
+@* Правило варіанта: Copies = 0 – червоний значок «Немає в наявності» *@
+@if (Model.IsOutOfStock)
+{
+    <span class="tag tag-out" title="Кількість примірників: 0">Немає в наявності</span>
+}
+else
+{
+    <span class="tag tag-in">@Model.Copies.Copies()</span>
+}

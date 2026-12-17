@@ -1,0 +1,43 @@
+@page
+@model LibraryCatalog.Pages.Reservations.MyModel
+@{
+    ViewData["Title"] = "Мої бронювання";
+}
+<h1 class="h2">Мої бронювання</h1>
+<p class="text-muted">Заброньована книга чекає на вас у бібліотеці до вказаної дати. Тієї самої книги не можна забронювати двічі.</p>
+@if (Model.Items.Count == 0)
+{
+    <div class="note note-info">У вас ще немає бронювань. Оберіть книгу в <a asp-page="/Books/Index" asp-route-availableOnly="true">каталозі</a>.</div>
+}
+else
+{
+    <div class="table-paper table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Книга</th><th>Автор</th><th>Заброньовано</th><th>Забрати до</th><th>Стан</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Items)
+                {
+                    <tr>
+                        <td><a asp-page="/Books/Details" asp-route-id="@r.BookId" class="fw-semibold">@r.Book?.Title</a>
+                            @if (!string.IsNullOrWhiteSpace(r.Comment)) { <div class="small text-muted">@r.Comment</div> }</td>
+                        <td>@r.Book?.Author?.Name</td>
+                        <td class="text-nowrap">@r.CreatedAt.UaTime()</td>
+                        <td class="text-nowrap">@r.HoldUntil.Ua()</td>
+                        <td><span class="tag @r.StatusCss">@r.StatusText</span>
+                            @if (r.IssuedAt.HasValue) { <div class="small text-muted">@r.IssuedAt.Value.Ua()</div> }</td>
+                        <td class="text-end">
+                            @if (r.Status == ReservationStatus.Active)
+                            {
+                                <form method="post" asp-page-handler="Cancel" asp-route-id="@r.Id" data-confirm="Скасувати бронювання «@r.Book?.Title»?">
+                                    <button type="submit" class="btn btn-sm btn-ghost">Скасувати</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

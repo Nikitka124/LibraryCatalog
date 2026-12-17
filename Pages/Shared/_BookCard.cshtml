@@ -1,0 +1,21 @@
+@model Book
+@{
+    // Колір «корінця» залежить від жанру – картка схожа на книжку на полиці
+    var spine = "spine-" + (Array.IndexOf(Book.Genres, Model.Genre) is var i and >= 0 ? i : 0);
+}
+<article class="book-card @spine @(Model.IsOutOfStock ? "is-out" : "")">
+    <div class="book-cover">
+        <div class="cover-author">@Model.Author?.LastName</div>
+        <div class="cover-title">@Model.Title</div>
+        <div class="cover-year">@Model.Year</div>
+    </div>
+    <div class="book-body">
+        <div class="book-genre">@Model.Genre</div>
+        <h3 class="book-title"><a asp-page="/Books/Details" asp-route-id="@Model.Id">@Model.Title</a></h3>
+        <div class="book-meta">@Model.AuthorName · @Model.Year</div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-auto pt-2">
+            <partial name="_Badges" model="Model" />
+            <a class="btn btn-sm btn-outline-accent px-2" asp-page="/Books/Details" asp-route-id="@Model.Id">Детальніше</a>
+        </div>
+    </div>
+</article>

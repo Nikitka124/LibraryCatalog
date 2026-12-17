@@ -1,0 +1,30 @@
+@page "{id:int}"
+@model LibraryCatalog.Pages.Books.DeleteModel
+@{
+    ViewData["Title"] = "Видалення книги";
+    var b = Model.Book;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="paper-card"><div class="card-body">
+            <h1 class="h3">Видалити книгу?</h1>
+            <p>Книгу буде видалено з каталогу разом з усіма її бронюваннями. Цю дію неможливо скасувати.</p>
+            <dl class="row mb-3">
+                <dt class="col-sm-4">Назва</dt><dd class="col-sm-8">@b.Title</dd>
+                <dt class="col-sm-4">Автор</dt><dd class="col-sm-8">@b.AuthorName</dd>
+                <dt class="col-sm-4">Рік</dt><dd class="col-sm-8">@b.Year</dd>
+                <dt class="col-sm-4">ISBN</dt><dd class="col-sm-8 isbn">@b.IsbnDisplay</dd>
+                <dt class="col-sm-4">Примірників</dt><dd class="col-sm-8"><partial name="_Badges" model="b" /></dd>
+            </dl>
+            @if (Model.ReservedCount > 0)
+            {
+                <div class="note note-info">Активних бронювань цієї книги: @Model.ReservedCount. Їх буде скасовано.</div>
+            }
+            <form method="post">
+                <input type="hidden" asp-for="RowVersion" />
+                <button type="submit" class="btn btn-accent">Так, видалити</button>
+                <a asp-page="Details" asp-route-id="@b.Id" class="btn btn-ghost">Скасувати</a>
+            </form>
+        </div></div>
+    </div>
+</div>

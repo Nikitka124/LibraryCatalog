@@ -1,0 +1,32 @@
+@inject SignInManager<IdentityUser> SignInManager
+@{
+    var current = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Active(string prefix) => current.StartsWith(prefix) ? "active" : "";
+}
+<nav class="navbar navbar-expand-xl navbar-dark lib-nav">
+    <div class="container">
+        <a class="navbar-brand brand" asp-page="/Index"><span class="brand-mark">L</span> Library<span>Catalog</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainMenu" aria-controls="mainMenu"
+                aria-expanded="false" aria-label="Меню">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainMenu">
+            <ul class="navbar-nav me-auto ms-xl-4">
+                <li class="nav-item"><a class="nav-link @Active("/Books")" asp-page="/Books/Index">Книги</a></li>
+                <li class="nav-item"><a class="nav-link @Active("/Authors")" asp-page="/Authors/Index">Автори</a></li>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/Reservations/Index")" asp-page="/Reservations/Index">Видача</a></li>
+                    }
+                    <li class="nav-item"><a class="nav-link @Active("/Reservations/My")" asp-page="/Reservations/My">Мої бронювання</a></li>
+                }
+                <li class="nav-item"><a class="nav-link @Active("/About")" asp-page="/About">Про бібліотеку</a></li>
+                <li class="nav-item"><a class="nav-link @Active("/Contacts")" asp-page="/Contacts">Контакти</a></li>
+            </ul>
+            <partial name="_LoginPartial" />
+        </div>
+    </div>
+</nav>

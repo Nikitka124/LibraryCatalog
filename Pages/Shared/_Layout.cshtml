@@ -1,0 +1,71 @@
+@inject Microsoft.Extensions.Options.IOptions<LibraryOptions> LibraryOptions
+@{
+    var siteName = LibraryOptions.Value.SiteName;
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – @siteName</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header class="site-header">
+        <partial name="_Menu" />
+    </header>
+
+    @RenderSection("Header", required: false)
+
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-5 pt-4">
+            @if (TempData["Message"] is string message)
+            {
+                <div class="note note-ok alert-dismissible fade show" role="alert">
+                    <strong>Готово.</strong> @message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="note note-err alert-dismissible fade show" role="alert">
+                    <strong>Увага.</strong> @error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="site-footer mt-auto">
+        <div class="container py-4">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="brand-foot">📚 @siteName</div>
+                    <p class="small mb-0">Електронний каталог бібліотеки: пошук книг, наявність примірників і бронювання онлайн.</p>
+                </div>
+                <div class="col-6 col-md-3 small">
+                    <div class="foot-title">Фонд</div>
+                    <a asp-page="/Books/Index">Книги</a><br />
+                    <a asp-page="/Authors/Index">Автори</a><br />
+                    <a asp-page="/Books/Index" asp-route-availableOnly="true">Є в наявності</a>
+                </div>
+                <div class="col-6 col-md-4 small">
+                    <div class="foot-title">Бібліотека</div>
+                    <a asp-page="/About">Про бібліотеку</a><br />
+                    <a asp-page="/Contacts">Контакти та графік</a><br />
+                    &copy; @DateTime.Now.Year @siteName
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

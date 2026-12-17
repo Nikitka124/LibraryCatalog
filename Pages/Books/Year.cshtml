@@ -1,0 +1,28 @@
+@page "{year:int:range(1450,2100)}"
+@model LibraryCatalog.Pages.Books.YearModel
+@{
+    ViewData["Title"] = $"Видання {Model.Year} року";
+}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-page="Index">Книги</a></li><li class="breadcrumb-item active">@Model.Year рік</li></ol></nav>
+<h1 class="h2">Видання @Model.Year року</h1>
+<p class="text-muted">Знайдено: @Model.Books.Count.BooksWord()</p>
+@if (Model.Books.Count == 0)
+{
+    <div class="note note-info">Книг @Model.Year року в каталозі немає.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4">
+        @foreach (var b in Model.Books)
+        {
+            <div class="col"><partial name="_BookCard" model="b" /></div>
+        }
+    </div>
+}
+<div class="foot-title text-dark mt-3">Інші роки</div>
+<div class="year-links">
+    @foreach (var y in Model.Years)
+    {
+        <a asp-page="Year" asp-route-year="@y" class="btn btn-sm @(y == Model.Year ? "btn-accent" : "btn-ghost")">@y</a>
+    }
+</div>

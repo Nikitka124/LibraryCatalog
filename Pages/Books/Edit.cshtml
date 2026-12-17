@@ -1,0 +1,25 @@
+@page "{id:int}"
+@model LibraryCatalog.Pages.Books.EditModel
+@{
+    ViewData["Title"] = "Редагування книги";
+}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-page="Index">Книги</a></li><li class="breadcrumb-item"><a asp-page="Details" asp-route-id="@Model.Book.Id">@Model.Book.Title</a></li><li class="breadcrumb-item active">Редагування</li></ol></nav>
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <div class="paper-card"><div class="card-body">
+            <h1 class="h3 mb-3">Редагування книги</h1>
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="note note-err"></div>
+                <input type="hidden" asp-for="Book.RowVersion" />
+                <partial name="_Form" for="Book" />
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-accent">Зберегти</button>
+                    <a asp-page="Details" asp-route-id="@Model.Book.Id" class="btn btn-ghost">Скасувати</a>
+                </div>
+            </form>
+        </div></div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

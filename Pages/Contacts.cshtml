@@ -1,0 +1,30 @@
+@page
+@{
+    ViewData["Title"] = "Контакти";
+}
+<h1 class="h2 mb-3">Контакти</h1>
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="paper-card"><div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Адреса</dt><dd class="col-sm-8">м. Конотоп, вул. Миру, 12, бібліотека</dd>
+                <dt class="col-sm-4">Телефон</dt><dd class="col-sm-8">+380 (5447) 2-14-14</dd>
+                <dt class="col-sm-4">Email</dt><dd class="col-sm-8"><a href="mailto:info@library.ua">info@library.ua</a></dd>
+                <dt class="col-sm-4">Абонемент</dt><dd class="col-sm-8">пн–пт 9:00–18:00, сб 10:00–16:00</dd>
+                <dt class="col-sm-4">Читальна зала</dt><dd class="col-sm-8">пн–сб 9:00–19:00</dd>
+                <dt class="col-sm-4">Бронювання</dt><dd class="col-sm-8">Увійдіть і відкрийте картку книги в
+                    <a asp-page="/Books/Index">каталозі</a>.</dd>
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-md-5">
+        <div class="admin-box">
+            <div class="foot-title text-dark">Як забрати книгу</div>
+            <ol class="small mb-0 ps-3">
+                <li>Забронюйте книгу в каталозі.</li>
+                <li>Прийдіть на абонемент до дати «Забрати до».</li>
+                <li>Назвіть email читацького квитка – бібліотекар видасть книгу.</li>
+            </ol>
+        </div>
+    </div>
+</div>

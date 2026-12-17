@@ -1,0 +1,12 @@
+@page "/Status/{code:int}"
+@model StatusModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold status-code">@Model.Code</div>
+    <h1 class="h3">@Model.Title</h1>
+    <p class="lead">@Model.Text</p>
+    <a asp-page="/Index" class="btn btn-accent">На головну</a>
+    <a asp-page="/Books/Index" class="btn btn-outline-accent">До каталогу</a>
+</div>
